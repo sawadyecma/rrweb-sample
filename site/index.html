@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="ブラウザの操作を記録して再生する OSS、rrweb を自分の操作で体験できるページです。" />
+    <title>このページは、もう録画中です。｜rrweb</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header class="mast wrap">
+      <p class="mast-name">rrweb</p>
+      <p>record and replay the web</p>
+    </header>
+
+    <main>
+      <section class="hero wrap">
+        <div class="hero-copy">
+          <h1>このページは、<wbr />もう録画中です。</h1>
+          <p>
+            記録しているのは、rrweb という OSS です。開いた瞬間からの操作を、あとでそのまま巻き戻せます。
+          </p>
+          <p class="promise">
+            記録はこのタブの中だけにあり、どこにも送りません。閉じるか再読み込みすれば消えます。画面下のボタンで、いつでも止められます。
+          </p>
+        </div>
+
+        <form id="order" class="order" autocomplete="off">
+          <h2 class="order-title">お弁当の注文</h2>
+          <p class="order-note">まずは普通に注文してみてください。デモなので、何も届きません。</p>
+          <fieldset>
+            <legend>お弁当</legend>
+            <label class="choice"><input type="radio" name="bento" value="480" checked /><span>のり弁</span><span class="num">480円</span></label>
+            <label class="choice"><input type="radio" name="bento" value="620" /><span>唐揚げ弁当</span><span class="num">620円</span></label>
+            <label class="choice"><input type="radio" name="bento" value="680" /><span>鮭弁当</span><span class="num">680円</span></label>
+          </fieldset>
+          <div class="order-row">
+            <label class="field"><span>受け取る人</span><input id="order-name" type="text" placeholder="山田" /></label>
+            <div class="field">
+              <span id="count-label">個数</span>
+              <div class="stepper" role="group" aria-labelledby="count-label">
+                <button id="count-down" type="button" aria-label="1個減らす">−</button>
+                <output id="count" class="num">1</output>
+                <button id="count-up" type="button" aria-label="1個増やす">＋</button>
+              </div>
+            </div>
+          </div>
+          <label class="check"><input id="coupon" type="checkbox" /><span>100円引きクーポンを使う</span></label>
+          <div class="order-total">
+            <p>合計 <output id="total" class="num">480円</output></p>
+            <button class="btn" type="submit">注文する</button>
+          </div>
+          <p id="order-result" class="order-result" role="status"></p>
+        </form>
+      </section>
+
+      <section id="replay" class="replay">
+        <div class="wrap">
+          <div class="replay-head">
+            <h2>「合計が変です」と<wbr />言われたら、<wbr />その人の画面へ<wbr />巻き戻す。</h2>
+            <p>
+              上のフォームには、わざと不具合を入れました。クーポンを使うと合計が「NaN円」になります。文章の報告から再現手順を探す代わりに、本人の操作をそのまま見られます。
+            </p>
+          </div>
+
+          <figure class="monitor rr-block">
+            <div id="stage" class="stage">
+              <div id="stage-empty" class="stage-empty">
+                <p>ここまでのあなたの操作を、この画面で再生します。</p>
+                <button id="replay-start" class="btn btn-light" type="button">ここまでを再生</button>
+              </div>
+              <div id="screen"></div>
+            </div>
+            <div class="transport">
+              <button id="play" class="btn btn-light" type="button" disabled>再生</button>
+              <div id="seek-track" class="seek"><input id="seek" type="range" min="0" max="1" value="0" step="1" aria-label="再生位置" disabled /></div>
+              <p id="time" class="num time">00:00 / 00:00</p>
+              <button id="jump" class="btn btn-ghost" type="button" disabled>不具合の瞬間へ</button>
+              <button id="reload" class="btn btn-ghost" type="button" disabled>最新の操作まで読み直す</button>
+            </div>
+            <figcaption id="replay-note" role="status">まだ不具合は起きていません。上のフォームでクーポンを使ってみてください。</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="events wrap">
+        <div class="events-copy">
+          <h2>動画は、<wbr />1コマも<wbr />撮っていません。</h2>
+          <p>
+            残しているのは、最初のページの HTML と、その後の変化だけです。どちらもただの JSON なので、保存も検索も加工も、いつもの道具でできます。
+          </p>
+          <dl class="stats rr-block">
+            <div><dt>ここまでの記録</dt><dd id="stat-size" class="num">—</dd></div>
+            <div><dt>gzip で圧縮すると</dt><dd id="stat-gzip" class="num">—</dd></div>
+            <div><dt>イベントの数</dt><dd id="stat-count" class="num">—</dd></div>
+          </dl>
+          <p class="small">いま、あなたのブラウザで実際に測った値です。</p>
+        </div>
+        <div class="stream rr-block">
+          <p class="stream-title">届いたイベント（新しい順）</p>
+          <ol id="stream-list"></ol>
+          <p class="stream-title">最後に届いた変化の中身</p>
+          <pre id="stream-json" tabindex="0" aria-label="イベントの JSON"></pre>
+        </div>
+      </section>
+
+      <section class="code wrap">
+        <h2>書くコードは、<wbr />これだけ。</h2>
+        <div class="code-cols">
+          <div>
+            <h3>記録する</h3>
+            <pre tabindex="0"><code>import { record } from 'rrweb';
+
+record({
+  emit: (event) =&gt; events.push(event),
+});</code></pre>
+          </div>
+          <div>
+            <h3>再生する</h3>
+            <pre tabindex="0"><code>import { Replayer } from 'rrweb';
+
+new Replayer(events).play();</code></pre>
+          </div>
+        </div>
+        <p>
+          このページの記録と再生も、この2つの関数で動いています。<code>emit</code> に届いたイベントをどこへ送るかは、rrweb は決めません。そこが次の話です。
+        </p>
+      </section>
+
+      <section class="keep">
+        <div class="wrap">
+          <h2>置き場所は、<wbr />自分たちで決める。</h2>
+          <p class="lede">
+            記録には、利用者の画面がそのまま入ります。だからこそ「どこに、いつまで、誰が見られる形で置くか」を自分たちで握れることに意味があります。
+          </p>
+          <ol class="route">
+            <li><h3>利用者のブラウザ</h3><p>伏せ字にしてから外へ出す。</p></li>
+            <li class="own"><h3>自分たちの API</h3><p>受け取る相手と量を確かめる。</p></li>
+            <li class="own"><h3>自分たちのストレージ</h3><p>リージョン、暗号化、消す日を決める。</p></li>
+            <li class="own"><h3>社内の再生画面</h3><p>見られる人を絞り、見た記録を残す。</p></li>
+          </ol>
+          <p>
+            記録データを外部のリプレイサービスに預けずに済みます。ただし、色の付いた3つは自分たちで作り、守り続ける部分です。自由と責任が、セットで手元に来ます。
+          </p>
+        </div>
+      </section>
+
+      <section class="mask wrap">
+        <div class="mask-head">
+          <h2>録らないものも、<wbr />自分たちで決める。</h2>
+          <p>
+            rrweb が最初から伏せるのは、パスワード欄だけです。ほかは設定しない限りそのまま残ります。切り替えて、記録に何が残るかを確かめてください。
+          </p>
+        </div>
+        <fieldset class="switches">
+          <legend>記録の設定</legend>
+          <label class="check"><input id="mask-inputs" type="checkbox" /><span>入力欄をすべて伏せる<code>maskAllInputs</code></span></label>
+          <label class="check"><input id="mask-text" type="checkbox" /><span>氏名の表示を伏せる<code>maskTextSelector</code></span></label>
+          <label class="check"><input id="mask-block" type="checkbox" /><span>カードを丸ごと録らない<code>blockSelector</code></span></label>
+        </fieldset>
+        <div class="mask-pair">
+          <div>
+            <h3>利用者が見ている画面</h3>
+            <div id="mask-source" class="sheet">
+              <p>お客様 <b class="customer">山田 花子</b> 様</p>
+              <label class="field"><span>電話番号</span><input type="text" value="090-0000-0000" autocomplete="off" /></label>
+              <label class="field"><span>パスワード</span><input type="password" value="himitsu" autocomplete="off" /></label>
+              <p class="card">登録カード <span class="num">0000-0000-0000-0000</span></p>
+            </div>
+          </div>
+          <div>
+            <h3>記録に残る画面</h3>
+            <div id="mask-result" class="rr-block" aria-live="polite" inert></div>
+          </div>
+        </div>
+        <p class="small">登場する氏名や番号は架空です。「記録に残る画面」は、rrweb の記録処理を実際に通した結果です。</p>
+      </section>
+
+      <section class="versus wrap">
+        <h2>では、Sentry Replay は<wbr />もう要らない？</h2>
+        <p class="lede">
+          用途によります。Sentry も rrweb のフォークを公開していて、記録の土台は近いものです。違うのは、その周りに何が付いてくるかです。
+        </p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Sentry Replay と自前の rrweb の比較">
+          <table>
+            <thead><tr><th scope="col">比べる点</th><th scope="col">Sentry Replay（クラウド版）</th><th scope="col">自前の rrweb</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">置き場所</th><td>米国かドイツ。後から変えられない</td><td class="win">自由。国内にも、自社のクラウドにも置ける</td></tr>
+              <tr><th scope="row">記録の使い道</th><td>用意された画面と機能の範囲</td><td class="win">自由。問い合わせ管理や社内ツールにも組み込める</td></tr>
+              <tr><th scope="row">最初からの伏せ字</th><td class="win">文字と入力値を伏せ、画像類は録らない</td><td>パスワード欄だけ。残りは自分で設定する</td></tr>
+              <tr><th scope="row">エラーとの紐付け</th><td class="win">エラーの画面から、そのときの操作へ飛べる</td><td>自分で作る</td></tr>
+              <tr><th scope="row">エラー時だけ残す</th><td class="win">直前の最大60秒を含めて残せる</td><td>自分で作る</td></tr>
+              <tr><th scope="row">かかるもの</th><td>件数に応じた料金</td><td>保存の費用と、作って運用する手間</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="verdict">
+          エラー調査をすぐ始めたいなら Sentry。<br />記録を社外に出せない、自分たちの業務に組み込みたいなら rrweb。
+        </p>
+        <p class="small">
+          2026年12月22日に公式ドキュメントで確認：
+          <a href="https://docs.sentry.io/organization/data-storage-location/">保存先</a>、
+          <a href="https://docs.sentry.io/platforms/javascript/session-replay/privacy/">伏せ字</a>、
+          <a href="https://docs.sentry.io/platforms/javascript/session-replay/">機能</a>、
+          <a href="https://docs.sentry.io/pricing/">料金</a>、
+          <a href="https://github.com/getsentry/rrweb">フォーク</a>。Sentry を自分たちのサーバーで動かす選択肢は、この比較に含めていません。
+        </p>
+      </section>
+
+      <section class="start wrap">
+        <div>
+          <h2>試すなら、<wbr />社内向けの<wbr />1画面から。</h2>
+          <p>いきなり全利用者を録る必要はありません。社内の人だけが使う画面で、この4つを決めてから始めます。</p>
+        </div>
+        <ol class="steps">
+          <li><h3>全部伏せてから、必要な所だけ見せる</h3><p>入力欄も文字も伏せた状態を出発点にします。</p></li>
+          <li><h3>見られる人を決める</h3><p>再生画面には必ず認証を付けます。</p></li>
+          <li><h3>消す日を決める</h3><p>ストレージの自動削除に任せれば、消し忘れません。</p></li>
+          <li><h3>録っていることを伝える</h3><p>このページの画面下のように、隠さず見せます。</p></li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="foot wrap">
+      <p>もっと知りたくなったら</p>
+      <ul>
+        <li><a href="/how-rrweb-works.html">rrweb の仕組みを図で見る</a></li>
+        <li><a href="https://github.com/sawadyecma/rrweb-sample">動くサンプルコード</a></li>
+        <li><a href="https://github.com/rrweb-io/rrweb">rrweb 本体（MIT ライセンス）</a></li>
+      </ul>
+    </footer>
+
+    <aside class="deck rr-block" aria-label="このページの記録">
+      <p class="deck-state"><span id="rec-lamp" class="lamp"></span><span id="rec-label">記録中</span><span class="deck-where">このタブの中だけ</span></p>
+      <p id="rec-time" class="num deck-time">00:00</p>
+      <canvas id="track" class="track" aria-hidden="true"></canvas>
+      <p class="num deck-size" id="rec-size">0 KB</p>
+      <button id="rec-toggle" class="btn btn-ghost" type="button">止める</button>
+      <a class="btn btn-light" href="#replay" id="deck-replay">再生する</a>
+    </aside>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

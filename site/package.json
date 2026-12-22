@@ -1,0 +1,24 @@
+{
+  "name": "rrweb-sample-site",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "fonts": "node scripts/subset-fonts.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "rrweb": "^2.4.1",
+    "rrweb-snapshot": "^2.4.1"
+  },
+  "devDependencies": {
+    "@fontsource/ibm-plex-sans-jp": "^5.3.2",
+    "@rrweb/types": "^2.4.1",
+    "subset-font": "^2.10.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}
