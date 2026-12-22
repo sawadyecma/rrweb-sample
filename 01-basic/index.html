@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>rrweb 01-basic: 記録と再生</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header>
+      <h1>rrweb: 記録と再生</h1>
+      <div class="controls">
+        <button id="start" type="button">記録開始</button>
+        <button id="stop" type="button" disabled>記録停止</button>
+        <span id="status" role="status">未記録</span>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <h2>操作するエリア</h2>
+        <p>「記録開始」を押してから、下のフォームを自由に操作してください。</p>
+
+        <form id="todo-form">
+          <label for="todo-input">やること</label>
+          <div class="row">
+            <input id="todo-input" type="text" autocomplete="off" required />
+            <button type="submit">追加</button>
+          </div>
+        </form>
+        <ul id="todo-list"></ul>
+
+        <label for="password">パスワード（記録では * に置き換わる）</label>
+        <input id="password" type="password" autocomplete="off" />
+      </section>
+
+      <section>
+        <h2>再生</h2>
+        <p id="player-empty">記録を停止すると、ここで再生できます。</p>
+        <div id="player"></div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
